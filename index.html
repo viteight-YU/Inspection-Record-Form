@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>PRRS 現場管理查檢表｜經銷商業務進場巡場用</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --border: #d1d5db;
+      --text: #111827;
+      --muted: #4b5563;
+      --ok-bg: #dcfce7;
+      --ok-border: #16a34a;
+      --ok-text: #14532d;
+      --warn-bg: #fef9c3;
+      --warn-border: #ca8a04;
+      --warn-text: #713f12;
+      --bad-bg: #fee2e2;
+      --bad-border: #dc2626;
+      --bad-text: #7f1d1d;
+      --na-bg: #f3f4f6;
+      --na-border: #6b7280;
+      --na-text: #374151;
+    }
+
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", Roboto, sans-serif; }
+    body { margin: 0; padding: 12px; background: var(--bg); color: var(--text); line-height: 1.5; }
+    .container { max-width: 960px; margin: 0 auto; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+
+    .doc-header { border-bottom: 2px solid #111827; padding-bottom: 12px; margin-bottom: 16px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 8px; }
+    .doc-title { font-size: 22px; font-weight: 800; margin: 0; letter-spacing: 0.5px; }
+    .doc-subtitle { font-size: 13px; color: var(--muted); font-weight: 600; }
+    .legend-bar { display: flex; flex-wrap: wrap; gap: 10px; font-size: 13px; background: #f9fafb; border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; margin-bottom: 16px; align-items: center; }
+    .legend-title { font-weight: 700; margin-right: 4px; }
+    .badge { padding: 2px 8px; border-radius: 4px; font-weight: 700; font-size: 12px; border: 1px solid transparent; }
+    .b-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .b-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .b-bad { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-text); }
+    .b-na { background: var(--na-bg); border-color: var(--na-border); color: var(--na-text); }
+
+    .info-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 18px; background: #f9fafb; padding: 14px; border: 1px solid var(--border); border-radius: 8px; }
+    .field-group { display: flex; flex-direction: column; gap: 4px; }
+    .field-group label { font-size: 13px; font-weight: 700; color: #374151; }
+    .field-group input { padding: 9px 10px; border: 1px solid #9ca3af; border-radius: 6px; font-size: 15px; background: #fff; color: #111827; width: 100%; }
+
+    .stats-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 16px; text-align: center; }
+    .stat-box { padding: 8px; border-radius: 6px; border: 1px solid var(--border); background: #fff; }
+    .stat-num { font-size: 18px; font-weight: 800; }
+    .stat-label { font-size: 12px; color: var(--muted); }
+
+    .item-card { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 14px; overflow: hidden; background: #fff; }
+    .item-card.has-issue { border-left: 5px solid #dc2626; }
+    .item-card.has-warn { border-left: 5px solid #ca8a04; }
+    .item-header { background: #f3f4f6; padding: 10px 14px; border-bottom: 1px solid var(--border); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px; }
+    .dim-tag { font-size: 15px; font-weight: 800; color: #111827; }
+    .check-desc { font-size: 13px; color: #374151; font-weight: 500; }
+
+    .item-body { padding: 12px 14px; }
+    .zones-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 10px; }
+    @media (max-width: 640px) {
+      .zones-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .zone-box { border: 1px solid #e5e7eb; border-radius: 6px; padding: 8px; background: #fafafa; }
+    .zone-title { font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 6px; text-align: center; }
+    .rating-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+    .r-btn { padding: 7px 0; border: 1px solid #d1d5db; background: #fff; border-radius: 4px; font-size: 14px; font-weight: 700; cursor: pointer; color: #374151; text-align: center; user-select: none; }
+    .r-btn.active-ok { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok-text); }
+    .r-btn.active-warn { background: var(--warn-bg); border-color: var(--warn-border); color: var(--warn-text); }
+    .r-btn.active-bad { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad-text); }
+    .r-btn.active-na { background: var(--na-bg); border-color: var(--na-border); color: var(--na-text); }
+
+    .note-row { display: flex; flex-direction: column; gap: 4px; }
+    .note-row input { width: 100%; padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 6px; font-size: 14px; }
+    .note-row input.required-highlight { border-color: #dc2626; background: #fef2f2; }
+
+    .conclusion-box { border: 2px solid #111827; border-radius: 8px; padding: 16px; margin-top: 20px; background: #fff; }
+    .conclusion-title { font-size: 16px; font-weight: 800; margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+    .priority-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 14px; }
+    .priority-row { display: flex; align-items: center; gap: 8px; }
+    .priority-num { font-weight: 800; font-size: 15px; width: 22px; }
+    .priority-row input { flex: 1; padding: 9px 10px; border: 1px solid #9ca3af; border-radius: 6px; font-size: 14px; }
+    .footer-note { font-size: 12px; color: #4b5563; margin-top: 10px; padding-top: 10px; border-top: 1px dashed #9ca3af; }
+
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; justify-content: flex-end; }
+    .btn { padding: 11px 16px; border-radius: 6px; font-size: 14px; font-weight: 700; cursor: pointer; border: 1px solid #111827; }
+    .btn-primary { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
+    .btn-primary:disabled { background: #93c5fd; border-color: #93c5fd; cursor: not-allowed; }
+    .btn-dark { background: #111827; color: #fff; }
+    .btn-light { background: #fff; color: #111827; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+    #syncStatus { margin-top: 12px; padding: 10px 14px; border-radius: 6px; font-size: 14px; font-weight: 600; display: none; text-align: center; }
+    .sync-ok { background: #dcfce7; color: #14532d; border: 1px solid #16a34a; display: block !important; }
+    .sync-err { background: #fee2e2; color: #7f1d1d; border: 1px solid #dc2626; display: block !important; }
+
+    .api-setup { margin-top: 16px; padding-top: 12px; border-top: 1px solid #e5e7eb; }
+    .api-box { display: none; margin-top: 10px; padding: 12px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .api-box input { width: 100%; padding: 8px; border: 1px solid #9ca3af; border-radius: 4px; font-size: 13px; margin: 6px 0; }
+
+    @media print {
+      body { background: #fff; padding: 0; font-size: 11pt; }
+      .container { box-shadow: none; border: none; max-width: 100%; padding: 0; }
+      .actions, .no-print, .api-setup, #syncStatus { display: none !important; }
+      .item-card { break-inside: avoid; border: 1px solid #000; margin-bottom: 8px; }
+      .item-header { background: #fff !important; border-bottom: 1px solid #000; padding: 6px 10px; }
+      .info-grid, .legend-bar, .zone-box, .stat-box { background: #fff !important; border: 1px solid #000 !important; }
+      .r-btn { border: 1px solid #ccc; color: #999; background: #fff !important; }
+      .r-btn.active-ok, .r-btn.active-warn, .r-btn.active-bad, .r-btn.active-na {
+        border: 2px solid #000 !important; color: #000 !important; background: #fff !important; font-weight: 900;
+      }
+      input { border: none !important; border-bottom: 1px solid #000 !important; border-radius: 0 !important; padding: 2px 4px !important; }
+      .conclusion-box { border: 2px solid #000; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <div class="doc-header">
+    <div>
+      <h1 class="doc-title">PRRS 現場管理查檢表</h1>
+      <div class="doc-subtitle">經銷商業務進場巡場用</div>
+    </div>
+    <div class="no-print" style="font-size:12px; color:#6b7280;">資料自動暫存於本機瀏覽器</div>
+  </div>
+
+  <div class="legend-bar">
+    <span class="legend-title">評定標準：</span>
+    <span class="badge b-ok">○ 正常</span>
+    <span class="badge b-warn">△ 需注意</span>
+    <span class="badge b-bad">× 異常</span>
+    <span class="badge b-na">— 不適用</span>
+  </div>
+
+  <div class="info-grid">
+    <div class="field-group">
+      <label for="farmName">牧場名稱</label>
+      <input type="text" id="farmName" placeholder="請輸入牧場名稱">
+    </div>
+    <div class="field-group">
+      <label for="inspectDate">巡檢日期</label>
+      <input type="date" id="inspectDate">
+    </div>
+    <div class="field-group">
+      <label for="inspector">巡檢人員</label>
+      <input type="text" id="inspector" placeholder="請輸入巡檢人員姓名">
+    </div>
+    <div class="field-group">
+      <label for="farmScale">飼養規模（頭數）</label>
+      <input type="text" id="farmScale" placeholder="例：母豬 500 頭一貫場">
+    </div>
+  </div>
+
+  <div class="stats-bar">
+    <div class="stat-box">
+      <div class="stat-num" id="cntOk" style="color:#16a34a;">0</div>
+      <div class="stat-label">○ 正常</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="cntWarn" style="color:#ca8a04;">0</div>
+      <div class="stat-label">△ 需注意</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="cntBad" style="color:#dc2626;">0</div>
+      <div class="stat-label">× 異常</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="cntNa" style="color:#4b5563;">0</div>
+      <div class="stat-label">— 不適用</div>
+    </div>
+  </div>
+
+  <div id="checklistContainer"></div>
+
+  <div class="conclusion-box">
+    <div class="conclusion-title">
+      <span>巡檢結論｜最需優先改善的三件事</span>
+      <button type="button" class="btn btn-light btn-sm no-print" onclick="autoFillTop3()">⚡ 自動帶入異常/需注意項目</button>
+    </div>
+    <div class="priority-list">
+      <div class="priority-row">
+        <span class="priority-num">1.</span>
+        <input type="text" id="p1" placeholder="最優先改善事項 1">
+      </div>
+      <div class="priority-row">
+        <span class="priority-num">2.</span>
+        <input type="text" id="p2" placeholder="最優先改善事項 2">
+      </div>
+      <div class="priority-row">
+        <span class="priority-num">3.</span>
+        <input type="text" id="p3" placeholder="最優先改善事項 3">
+      </div>
+    </div>
+    <div class="field-group" style="max-width: 260px;">
+      <label for="nextVisitDate">建議下次回訪日期</label>
+      <input type="date" id="nextVisitDate">
+    </div>
+    <div class="footer-note">
+      <strong>備註：</strong>「× 異常」與「△ 需注意」項目請在建議欄寫出具體改善做法，並約定回訪確認。
+    </div>
+  </div>
+
+  <div id="syncStatus"></div>
+
+  <div class="actions no-print">
+    <button type="button" class="btn btn-light" onclick="clearForm()">🗑️ 清空重填</button>
+    <button type="button" class="btn btn-light" onclick="copyReportText()">📋 複製文字摘要</button>
+    <button type="button" class="btn btn-light" onclick="exportCSV()">📊 匯出 CSV</button>
+    <button type="button" class="btn btn-dark" onclick="window.print()">🖨️ 列印 / 黑白 PDF</button>
+    <button type="button" class="btn btn-primary" id="btnUpload" onclick="uploadToSheets()">☁️ 傳送至 Google 試算表</button>
+  </div>
+
+  <div class="api-setup no-print">
+    <button type="button" class="btn btn-light btn-sm" onclick="toggleApiBox()">⚙️ 設定試算表 API 網址</button>
+    <div class="api-box" id="apiBox">
+      <label style="font-size:12px; font-weight:700;">Google Apps Script 網頁應用程式網址（/exec 結尾）：</label>
+      <input type="text" id="gasUrlInput" placeholder="https://script.google.com/macros/s/.../exec">
+      <button type="button" class="btn btn-dark btn-sm" onclick="saveGasUrl()">儲存網址</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DEFAULT_GAS_URL = "https://script.google.com/macros/s/AKfycbyYaiq8YE_9ZmAd_2HQimYG-yns9Dn_xfoaz1Rz8UncVfBVYwVeWsfI7x4rB680j9aY/exec";
+
+  const CHECK_ITEMS = [
+    { id: "env", dim: "環境通風", desc: "溫度與溫差控制（產房保溫箱有無保溫墊、保溫燈位置）、風速與帆布調配" },
+    { id: "clean", dim: "清潔消毒", desc: "空舍清洗、泡沫去生物膜、乾燥、消毒劑輪替" },
+    { id: "aiao", dim: "批次化 AIAO", desc: "各舍是否全進全出、有無不同週齡混養、過頭豬處理" },
+    { id: "foster", dim: "寄養與哺乳", desc: "寄養是否在 48 小時內、初乳是否吃足、有無病豬回挑" },
+    { id: "nursery", dim: "保育舍管理", desc: "教槽、保溫板、溫差、病弱豬欄位是否獨立" },
+    { id: "feed", dim: "採食與飲水", desc: "飼料桶出料、水壓與出水量" },
+    { id: "clinical", dim: "臨床", desc: "下痢（顏色、型態、比例）、咳喘、異常豬隻登錄與淘汰紀錄" },
+    { id: "biosec", dim: "生物安全", desc: "出豬台紅綠線、運豬車與飼料車動線、人員洗澡更衣、死豬處理" },
+    { id: "needle", dim: "針頭與注射", desc: "一欄或一窩一針頭、針頭更換 SOP、可否改用無針皮內注射" },
+    { id: "vaccine", dim: "疫苗排程", desc: "PRRS 疫苗（含公豬、保育）施打時間與紀錄是否完整" },
+    { id: "gilt", dim: "後備母豬", desc: "隔離舍檢疫至少 6-8 週、進群前排毒停止與抗體均一" },
+    { id: "med", dim: "用藥", desc: "呼吸道與產房用藥是否足夠、用藥是否合理" }
+  ];
+
+  const ZONES = [
+    { key: "sow", label: "種豬舍" },
+    { key: "farrow", label: "產房" },
+    { key: "nursery", label: "保育舍" },
+    { key: "grow", label: "肉豬舍" }
+  ];
+
+  const RATINGS = [
+    { val: "○", cls: "active-ok" },
+    { val: "△", cls: "active-warn" },
+    { val: "×", cls: "active-bad" },
+    { val: "—", cls: "active-na" }
+  ];
+
+  const STORAGE_KEY = "msd_prrs_checklist_v2";
+  const URL_KEY = "msd_prrs_gas_url";
+
+  let state = {
+    farmName: "",
+    inspectDate: new Date().toISOString().split("T")[0],
+    inspector: "",
+    farmScale: "",
+    nextVisitDate: "",
+    p1: "",
+    p2: "",
+    p3: "",
+    checks: {}
+  };
+
+  function loadState() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        state = { ...state, ...parsed };
+      } catch (e) {}
+    }
+    const savedUrl = localStorage.getItem(URL_KEY) || DEFAULT_GAS_URL;
+    document.getElementById("gasUrlInput").value = savedUrl;
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    updateStats();
+  }
+
+  function toggleApiBox() {
+    const box = document.getElementById("apiBox");
+    box.style.display = box.style.display === "block" ? "none" : "block";
+  }
+
+  function saveGasUrl() {
+    const url = document.getElementById("gasUrlInput").value.trim();
+    localStorage.setItem(URL_KEY, url);
+    alert("Google 試算表 API 網址已儲存！");
+    document.getElementById("apiBox").style.display = "none";
+  }
+
+  function renderChecklist() {
+    const container = document.getElementById("checklistContainer");
+    container.innerHTML = "";
+
+    CHECK_ITEMS.forEach((item, idx) => {
+      if (!state.checks[item.id]) {
+        state.checks[item.id] = { sow: "", farrow: "", nursery: "", grow: "", note: "" };
+      }
+      const itemData = state.checks[item.id];
+      const vals = ZONES.map(z => itemData[z.key]);
+      const hasBad = vals.includes("×");
+      const hasWarn = vals.includes("△");
+
+      const card = document.createElement("div");
+      card.className = "item-card" + (hasBad ? " has-issue" : (hasWarn ? " has-warn" : ""));
+      card.id = `card_${item.id}`;
+
+      let zonesHtml = "";
+      ZONES.forEach(z => {
+        const curVal = itemData[z.key] || "";
+        let btnsHtml = "";
+        RATINGS.forEach(r => {
+          const activeClass = curVal === r.val ? r.cls : "";
+          btnsHtml += `<div class="r-btn ${activeClass}" onclick="setRating('${item.id}', '${z.key}', '${r.val}')">${r.val}</div>`;
+        });
+        zonesHtml += `
+          <div class="zone-box">
+            <div class="zone-title">${z.label}</div>
+            <div class="rating-btns">${btnsHtml}</div>
+          </div>
+        `;
+      });
+
+      const needNote = (hasBad || hasWarn) && !itemData.note.trim();
+      const notePlaceholder = (hasBad || hasWarn)
+        ? "⚠️ 已標記「×」或「△」，請填寫現況說明與具體改善做法..."
+        : "現況說明與改善建議（選填）";
+
+      card.innerHTML = `
+        <div class="item-header">
+          <span class="dim-tag">${idx + 1}. ${item.dim}</span>
+          <span class="check-desc">${item.desc}</span>
+        </div>
+        <div class="item-body">
+          <div class="zones-grid">${zonesHtml}</div>
+          <div class="note-row">
+            <input type="text" id="note_${item.id}" class="${needNote ? 'required-highlight' : ''}"
+              placeholder="${notePlaceholder}" value="${escapeHtml(itemData.note)}"
+              oninput="setNote('${item.id}', this.value)">
+          </div>
+        </div>
+      `;
+      container.appendChild(card);
+    });
+  }
+
+  function setRating(itemId, zoneKey, val) {
+    const cur = state.checks[itemId][zoneKey];
+    state.checks[itemId][zoneKey] = (cur === val) ? "" : val;
+    saveState();
+    renderChecklist();
+  }
+
+  function setNote(itemId, val) {
+    state.checks[itemId].note = val;
+    const inputEl = document.getElementById(`note_${itemId}`);
+    const itemData = state.checks[itemId];
+    const vals = ZONES.map(z => itemData[z.key]);
+    const needNote = (vals.includes("×") || vals.includes("△")) && !val.trim();
+    if (inputEl) {
+      inputEl.classList.toggle("required-highlight", needNote);
+    }
+    saveState();
+  }
+
+  function getStats() {
+    let ok = 0, warn = 0, bad = 0, na = 0;
+    CHECK_ITEMS.forEach(item => {
+      const d = state.checks[item.id] || {};
+      ZONES.forEach(z => {
+        if (d[z.key] === "○") ok++;
+        else if (d[z.key] === "△") warn++;
+        else if (d[z.key] === "×") bad++;
+        else if (d[z.key] === "—") na++;
+      });
+    });
+    return { ok, warn, bad, na };
+  }
+
+  function updateStats() {
+    const s = getStats();
+    document.getElementById("cntOk").innerText = s.ok;
+    document.getElementById("cntWarn").innerText = s.warn;
+    document.getElementById("cntBad").innerText = s.bad;
+    document.getElementById("cntNa").innerText = s.na;
+  }
+
+  function autoFillTop3() {
+    const issues = [];
+    CHECK_ITEMS.forEach(item => {
+      const d = state.checks[item.id] || {};
+      const badZones = ZONES.filter(z => d[z.key] === "×").map(z => z.label);
+      if (badZones.length > 0) {
+        issues.push(`[異常×] ${item.dim}（${badZones.join("、")}）${d.note ? "：" + d.note : ""}`);
+      }
+    });
+    CHECK_ITEMS.forEach(item => {
+      const d = state.checks[item.id] || {};
+      const warnZones = ZONES.filter(z => d[z.key] === "△").map(z => z.label);
+      if (warnZones.length > 0) {
+        issues.push(`[注意△] ${item.dim}（${warnZones.join("、")}）${d.note ? "：" + d.note : ""}`);
+      }
+    });
+
+    if (issues.length === 0) {
+      alert("目前尚未勾選任何「× 異常」或「△ 需注意」項目！");
+      return;
+    }
+
+    ["p1", "p2", "p3"].forEach((pid, i) => {
+      if (issues[i]) {
+        state[pid] = issues[i];
+        document.getElementById(pid).value = issues[i];
+      }
+    });
+    saveState();
+  }
+
+  function bindHeaderInputs() {
+    const fields = ["farmName", "inspectDate", "inspector", "farmScale", "nextVisitDate", "p1", "p2", "p3"];
+    fields.forEach(f => {
+      const el = document.getElementById(f);
+      el.value = state[f] || "";
+      el.addEventListener("input", (e) => {
+        state[f] = e.target.value;
+        saveState();
+      });
+    });
+  }
+
+  async function uploadToSheets() {
+    const gasUrl = localStorage.getItem(URL_KEY) || DEFAULT_GAS_URL;
+    if (!gasUrl) {
+      alert("請先點擊下方「⚙️ 設定試算表 API 網址」貼上您的 Google Apps Script 網址！");
+      document.getElementById("apiBox").style.display = "block";
+      return;
+    }
+    if (!state.farmName.trim()) {
+      alert("請先填寫「牧場名稱」再送出！");
+      document.getElementById("farmName").focus();
+      return;
+    }
+
+    const btn = document.getElementById("btnUpload");
+    const statusEl = document.getElementById("syncStatus");
+    btn.disabled = true;
+    btn.innerText = "⏳ 正在上傳至試算表...";
+    statusEl.className = "";
+    statusEl.style.display = "none";
+
+    const itemsPayload = CHECK_ITEMS.map(item => {
+      const d = state.checks[item.id] || {};
+      return {
+        dim: item.dim,
+        desc: item.desc,
+        sow: d.sow || "",
+        farrow: d.farrow || "",
+        nursery: d.nursery || "",
+        grow: d.grow || "",
+        note: d.note || ""
+      };
+    });
+
+    const payload = {
+      farmName: state.farmName,
+      inspectDate: state.inspectDate,
+      inspector: state.inspector,
+      farmScale: state.farmScale,
+      nextVisitDate: state.nextVisitDate,
+      p1: state.p1,
+      p2: state.p2,
+      p3: state.p3,
+      stats: getStats(),
+      items: itemsPayload
+    };
+
+    try {
+      const res = await fetch(gasUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      const result = await res.json();
+      if (result.status === "success") {
+        statusEl.className = "sync-ok";
+        statusEl.innerText = "🎉 " + result.message;
+      } else {
+        statusEl.className = "sync-err";
+        statusEl.innerText = "⛔ " + result.message;
+      }
+    } catch (err) {
+      statusEl.className = "sync-err";
+      statusEl.innerText = "❌ 傳送失敗，請檢查網路連線或確認 GAS 部署權限設為「所有人」。";
+    } finally {
+      btn.disabled = false;
+      btn.innerText = "☁️ 傳送至 Google 試算表";
+    }
+  }
+
+  function copyReportText() {
+    let lines = [];
+    lines.push("【PRRS 現場管理查檢表｜巡場摘要】");
+    lines.push(`牧場名稱：${state.farmName || "未填"}`);
+    lines.push(`巡檢日期：${state.inspectDate || "未填"}`);
+    lines.push(`巡檢人員：${state.inspector || "未填"}`);
+    lines.push(`飼養規模：${state.farmScale || "未填"}`);
+    lines.push("------------------------------");
+
+    CHECK_ITEMS.forEach((item, idx) => {
+      const d = state.checks[item.id] || {};
+      const zStr = ZONES.map(z => `${z.label}:${d[z.key] || "未評"}`).join(" | ");
+      lines.push(`${idx + 1}. ${item.dim}｜${zStr}`);
+      if (d.note && d.note.trim()) {
+        lines.push(`   ↳ 建議：${d.note.trim()}`);
+      }
+    });
+
+    lines.push("------------------------------");
+    lines.push("【最需優先改善的三件事】");
+    lines.push(`1. ${state.p1 || "無"}`);
+    lines.push(`2. ${state.p2 || "無"}`);
+    lines.push(`3. ${state.p3 || "無"}`);
+    lines.push(`建議下次回訪日期：${state.nextVisitDate || "未定"}`);
+
+    const text = lines.join("\n");
+    navigator.clipboard.writeText(text).then(() => {
+      alert("已複製完整巡檢摘要，可直接貼上 LINE 傳送！");
+    }).catch(() => {
+      prompt("請手動全選複製以下摘要：", text);
+    });
+  }
+
+  function exportCSV() {
+    const bom = "\uFEFF";
+    let rows = [];
+    rows.push(["牧場名稱", state.farmName, "巡檢日期", state.inspectDate, "巡檢人員", state.inspector, "飼養規模", state.farmScale]);
+    rows.push([]);
+    rows.push(["巡檢維度", "檢測項目", "種豬舍", "產房", "保育舍", "肉豬舍", "現況說明與改善建議"]);
+
+    CHECK_ITEMS.forEach(item => {
+      const d = state.checks[item.id] || {};
+      rows.push([
+        item.dim,
+        item.desc,
+        d.sow || "",
+        d.farrow || "",
+        d.nursery || "",
+        d.grow || "",
+        d.note || ""
+      ]);
+    });
+
+    rows.push([]);
+    rows.push(["最需優先改善事項 1", state.p1]);
+    rows.push(["最需優先改善事項 2", state.p2]);
+    rows.push(["最需優先改善事項 3", state.p3]);
+    rows.push(["建議下次回訪日期", state.nextVisitDate]);
+
+    const csvContent = bom + rows.map(r => r.map(cell => `"${String(cell || "").replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `PRRS現場管理查檢表_${state.farmName || "未命名牧場"}_${state.inspectDate || "export"}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function clearForm() {
+    if (!confirm("確定要清空目前所有勾選與填寫內容嗎？")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = {
+      farmName: "",
+      inspectDate: new Date().toISOString().split("T")[0],
+      inspector: "",
+      farmScale: "",
+      nextVisitDate: "",
+      p1: "",
+      p2: "",
+      p3: "",
+      checks: {}
+    };
+    bindHeaderInputs();
+    renderChecklist();
+    updateStats();
+    document.getElementById("syncStatus").style.display = "none";
+  }
+
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  loadState();
+  bindHeaderInputs();
+  renderChecklist();
+  updateStats();
+</script>
+
+</body>
+</html>
